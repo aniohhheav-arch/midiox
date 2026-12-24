@@ -586,6 +586,14 @@ function codeLine() {                                              // written on
 }
 function use(t) { code = clean(t); try { localStorage['midiox-code'] = code; } catch {} bagUp(); }
 
+// ---------- the little player: beats that the Concierge made ----------
+const BEATS = [['engine-lobby', 'Engine Lobby', '90 BPM, F minor'], ['porch-lobby', 'Porch Lobby', 'Lo-fi, 77 BPM'], ['basement-window', 'Basement Window', 'Drill, 140 BPM'], ['lemon-room-service', 'Lemon Room Service', 'Afrobeats, 104 BPM'], ['shadow-room-service', 'Shadow Room Service', 'Trap, 150 BPM'], ['lemon-hallway', 'Lemon Hallway', 'House, 123 BPM']], radio = new Audio(); let track = 0, wants = false; radio.preload = 'none'; radio.volume = .55;
+const tune = () => { const [, name, what] = BEATS[track]; $('rname').textContent = name; $('rwhat').textContent = what; $('rplay').setAttribute('aria-label', wants ? `Pause ${name}` : `Play ${name}`); $('radio').classList.toggle('on', wants); };
+const air = on => { wants = on; if (on) { const src = `beats/${BEATS[track][0]}.mp3`; if (!radio.src.endsWith(src)) radio.src = src; stopAll(); for (const v of document.querySelectorAll('video')) v.pause(); radio.play().catch(() => { wants = false; tune(); }); } else radio.pause(); tune(); };
+$('rplay').onclick = () => air(!wants); const skip = d => { track = (track + d + BEATS.length) % BEATS.length; air(true); }; $('rnext').onclick = () => skip(1); radio.onended = () => skip(1); $('rwho').onclick = () => midioxCover('concierge', () => $('concierge').scrollIntoView({ behavior: 'instant' })); $('rclose').onclick = () => { air(false); $('radio').hidden = true; };
+const quiet = () => { if (wants) air(false); }; $('toy').addEventListener('pointerdown', quiet, true); document.addEventListener('play', e => { if (e.target.tagName === 'VIDEO') quiet(); }, true); addEventListener('keydown', e => { if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && 'asdfghjklwetyuop'.includes(e.key.toLowerCase()) && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) quiet(); }); $('filmb').addEventListener('click', quiet);
+new IntersectionObserver(e => $('radio').classList.toggle('in', !e[0].isIntersecting && e[0].boundingClientRect.bottom < 80), { rootMargin: '-62px 0px 0px' }).observe($('toy')); addEventListener('film-over', () => { let loud = false; try { loud = !!localStorage['midiox-loud']; } catch {} if (loud) setTimeout(() => air(true), 900); }); tune();   // somebody who watched the film with sound hears a beat after it
+
 // ---------- full screen: the whole shop, or one plugin with its keys ----------
 const root_ = document.documentElement, filled = () => document.body.classList.contains('whole');
 const full = async on => { try { if (on) await root_.requestFullscreen({ navigationUI: 'hide' }); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { /* not allowed here: the plugin still fills the page */ } };
