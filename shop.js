@@ -50,7 +50,7 @@ function bagUp() {
   $('sums').innerHTML = bag.length ? (saved ? `<div class="sum"><span>You save with bundles</span><span>${cash(saved)}</span></div>` : '') + `<div class="sum t"><span>Total</span><span>${cash(total)}</span></div>` : '';
   $('pay').hidden = open; $('payl').innerHTML = open ? links.map(l => `<a class="btn" href="${l[1]}${code ? `?discount_code=${code}` : ''}" target="_blank" rel="noopener">${l[0]}</a>`).join('') : ''; $('paynote').textContent = open ? (bag.length > 1 ? 'One payment for each. ' : '') + 'You pay on the page of Polar, our payment partner, and get your files and your key there and by email.' : 'We can\u2019t take payments yet, and prices may still change. Your bag stays saved on this device.';
 }
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('go' in b.dataset) { const v = b.previousElementSibling; v.controls = true; b.hidden = true; v.play().catch(() => {}); v.focus(); return; } const { add, out, try: t } = b.dataset; if (add) { has(add) ? $('bag').showModal() : bag.push(add); bagUp(); } if (out) { bag = bag.filter(i => i !== out); bagUp(); } if (t) { pick(t); $('counter').scrollIntoView(); } });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('go' in b.dataset) { const v = b.previousElementSibling; v.controls = true; b.hidden = true; v.play().catch(() => {}); v.focus(); return; } const { add, out, try: t } = b.dataset; if (add) { has(add) ? $('bag').showModal() : bag.push(add); bagUp(); } if (out) { bag = bag.filter(i => i !== out); bagUp(); } if (t) midioxCover(t, () => { pick(t); $('counter').scrollIntoView({ behavior: 'instant' }); }); });
 $('bagb').onclick = () => $('bag').showModal(); $('bag').onclick = e => { if (e.target === $('bag')) $('bag').close(); };
 document.addEventListener('play', e => { stopAll(); for (const v of document.querySelectorAll('video')) if (v !== e.target) v.pause(); }, true);
 
@@ -575,7 +575,8 @@ async function pick(id) {
 $('tabs').innerHTML = PLAY.map(p => `<button role="tab" data-t="${p.id}">${p.name}</button>`).join(''); $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.t); };
 new IntersectionObserver(e => { alive = e[0].isIntersecting; }).observe($('toy')); const watch = new ResizeObserver(piano); watch.observe($('keys'));
 let before = 0; const loop = ms => { requestAnimationFrame(loop); if (!alive || ms - before < 1000 / rate - 4) return; const dt = Math.min(.1, (ms - before) / 1000); if (calm && S[0] < .001 && screen && before && ms - before < 500) return; before = ms; tick?.(dt); screen?.draw(dt); for (const n in keys) keys[n].classList.toggle('on', S[16 + +n] > .04); }; requestAnimationFrame(loop);
-bagUp(); pick('concierge');
+for (const a of document.querySelectorAll('.top a')) a.onclick = e => { e.preventDefault(); const i = a.hash.slice(1); midioxCover(i, () => $(i).scrollIntoView({ behavior: 'instant' })); }; $('filmb').onclick = () => midioxFilm.play();
+bagUp(); if (document.documentElement.classList.contains('film')) addEventListener('film-over', () => pick('concierge'), { once: true }); else pick('concierge');
 
 // ---------- a discount code. The checkout knows which ones are good, so here it only comes along ----------
 function codeLine() {                                              // written once per change, so nobody loses what they type
