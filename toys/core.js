@@ -10,10 +10,13 @@ globalThis.makeToy = (bytes, sr) => {
   const stop = () => { if (!seq) return; for (const e of seq.ev) if (e.set && e.back !== undefined) x.set(e.set[0], e.back); for (const n of [...held]) off(n); seq = null; };
   return {
     x, write, read,
+    missing() { if (!x.missing) return []; const m = new Uint8Array(x.memory.buffer, x.missing(), 512); return new TextDecoder().decode(m.slice(0, m.indexOf(0))).split(' ').filter(Boolean); },                 // the recordings it asked for and did not get
+    kit(name, b) { const n = new TextEncoder().encode(name + '\0'), p = x.kit(n.length + b.length), m = new Uint8Array(x.memory.buffer, p, n.length + b.length); m.set(n); m.set(b, n.length); x.kitted(); },
     msg(m) {
       if (m[0] === 'on') on(m[1], m[2]); else if (m[0] === 'off') off(m[1]); else if (m[0] === 'set') { x.set(m[1], m[2]); asleep = false; rest = 0; }
       else if (m[0] === 'hand') { x.hand(m[1], m[2], m[3], m[4]); asleep = false; rest = 0; } else if (m[0] === 'seq') { stop(); seq = m[1]; at = 0; start = t + sr * .05; asleep = false; rest = 0; }
       else if (m[0] === 'stop') { stop(); x.quiet(); } else if (m[0] === 'clip') { const p = x.clip(m[1], m[2].length); new Float32Array(x.memory.buffer, p, m[2].length).set(m[2]); x.clipped?.(); }            // a recording, or a sound that a worker made
+      else if (m[0] === 'tones') { const p = x.tones(m[1].length); new Float32Array(x.memory.buffer, p, m[1].length).set(m[1]); x.toned(); }                   // a real instrument, unpacked by a worker
       else if (m[0] === 'call') { x[m[1]](...m.slice(2)); asleep = false; rest = 0; }
       else if (m[0] === 'text') { write(m[1]); x.told(); }
       else if (m[0] === 'ears') { ears = m[1]; asleep = false; rest = 0; }
@@ -29,3 +32,5 @@ globalThis.makeToy = (bytes, sr) => {
     state: () => new Float32Array(x.memory.buffer, x.state(), 1024)
   };
 };
+// In a worker: does f(). If a recording was missing, gets it and does f() again. Without it, a calculated sound plays
+globalThis.withKits = (toy, f) => { let p = f(); const need = toy.missing(); for (const n of need) try { if (!globalThis.KITS?.[n]) importScripts(`../kits/${n}.js`); toy.kit(n, Uint8Array.from(atob(KITS[n]), c => c.charCodeAt(0))); } catch (e) { console.warn(e); } return need.length ? f() : p; };
