@@ -33,4 +33,4 @@ globalThis.makeToy = (bytes, sr) => {
   };
 };
 // In a worker: does f(). If a recording was missing, gets it and does f() again. Without it, a calculated sound plays
-globalThis.withKits = (toy, f) => { let p = f(); const need = toy.missing(); for (const n of need) try { if (!globalThis.KITS?.[n]) importScripts(`../kits/${n}.js`); toy.kit(n, Uint8Array.from(atob(KITS[n]), c => c.charCodeAt(0))); } catch (e) { console.warn(e); } return need.length ? f() : p; };
+globalThis.withKits = (toy, f) => { let p = f(); const need = toy.missing(); for (const n of need) try { if (!globalThis.KITS?.[n]) importScripts(`../kits/${'chops spic pizz stab orch hands nylon kalimba'.split(' ').includes(n) ? 'small' : n}.js`); toy.kit(n, Uint8Array.from(atob(KITS[n]), c => c.charCodeAt(0))); } catch (e) { console.warn(e); } return need.length ? f() : p; };
