@@ -23,7 +23,7 @@ header{align-self:end;text-align:center;padding:0 calc(var(--u)*5)}h1{font-weigh
 #start{position:fixed;inset:0;z-index:9;background:#ffc62e;color:#1d1238;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;font-size:18px}#start h2{font:400 clamp(34px,8vw,76px)/1.05 "Dela Gothic One",sans-serif}#start p{max-width:46ch}#start button{background:#1d1238;color:#fff;font-weight:600;font-size:20px;border-radius:14px;padding:16px 28px}#start:not([hidden])+main{visibility:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<div id="start"><h2>MIDIOX, the show</h2><p>It plays every plugin, one after another, in another order each time. Keys 1, 2 and 3 choose what comes next, N skips, space stops it for a moment.</p><button id="go">Start the show</button></div>
+<div id="start"><h2>MIDIOX, the show</h2><p>It plays every plugin, one after another, in another order each time. Keys 1, 2 and 3 choose what comes next, N skips, space stops it for a moment.</p><button id="go">Start the show</button><button id="tall">Tall window, for a live stream</button></div>
 <main><header><h1 id="name"></h1><p id="line"></p></header>
 <div id="stage"><div id="screen"><video playsinline></video><video playsinline></video><span id="price"></span></div><div id="bar"><i></i></div></div>
 <section id="next" aria-label="What comes next"><p>Type 1, 2 or 3: what is next?</p><div></div></section><p id="fact" aria-live="off"></p></main>
@@ -47,5 +47,6 @@ function next() { const p = cand[pick < 0 ? 0 : pick]; bag.unshift(...cand.filte
 setInterval(() => { if (cur && !V[on].paused) tell(); }, 9000); setInterval(() => { const v = V[on]; $('bar').firstElementChild.style.width = 100 * v.currentTime / (v.duration || 1) + '%'; }, 250);
 onkeydown = e => { if (!cur || e.metaKey || e.ctrlKey || e.altKey) return; const v = V[on]; if ('123'.includes(e.key)) choose(e.key - 1); else if (e.key === 'n' || e.key === 'N') { if (!busy) next(); } else if (e.key === ' ') { e.preventDefault(); v.paused ? v.play() : v.pause(); } };
 const awake = () => navigator.wakeLock?.request('screen').catch(() => {}); document.addEventListener('visibilitychange', () => { if (!document.hidden && cur) awake(); });
-$('go').onclick = async () => { $('go').disabled = true; try { all = read(await (await fetch('shop.js')).text()); if (all.length < 5) throw 0; } catch { $('go').disabled = false; $('go').textContent = 'That did not load. Try again'; return; } document.documentElement.requestFullscreen?.().catch(() => {}); awake(); $('start').hidden = true; play(draw()); };
+const TALL = location.search === '?tall'; $('tall').hidden = TALL || innerWidth < 700; $('tall').onclick = () => { const h = Math.min(960, screen.availHeight - 90); open('show.html?tall', 'midioxlive', `popup,width=${Math.round(h * 9 / 16)},height=${h}`); };          // a window with the shape of a phone: a streaming program can film exactly that
+$('go').onclick = async () => { $('go').disabled = true; try { all = read(await (await fetch('shop.js')).text()); if (all.length < 5) throw 0; } catch { $('go').disabled = false; $('go').textContent = 'That did not load. Try again'; return; } if (!TALL) document.documentElement.requestFullscreen?.().catch(() => {}); awake(); $('start').hidden = true; play(draw()); };
 </script></body></html>
